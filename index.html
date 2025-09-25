@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFlow - Agentes IA Especializados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0a0a0f;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background gradient effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 70, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 70, 150, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(70, 120, 255, 0.08) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Logo */
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 60px;
+        }
+
+        /* Main Header */
+        .main-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .main-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: bold;
+            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+
+        .sub-subtitle {
+            color: #475569;
+            font-size: 1rem;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Agent Card */
+        .agent-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16161d 100%);
+            border-radius: 24px;
+            padding: 32px;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        /* Different border colors for each card */
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 24px;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--border-color-1), var(--border-color-2));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .agent-card:hover::before {
+            opacity: 1;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, #1f1f3a 0%, #1a1a25 100%);
+        }
+
+        /* Card border colors */
+        .agent-card:nth-child(1) { --border-color-1: #3b82f6; --border-color-2: #60a5fa; }
+        .agent-card:nth-child(2) { --border-color-1: #f59e0b; --border-color-2: #fbbf24; }
+        .agent-card:nth-child(3) { --border-color-1: #10b981; --border-color-2: #34d399; }
+        .agent-card:nth-child(4) { --border-color-1: #ef4444; --border-color-2: #f87171; }
+        .agent-card:nth-child(5) { --border-color-1: #8b5cf6; --border-color-2: #a78bfa; }
+        .agent-card:nth-child(6) { --border-color-1: #ec4899; --border-color-2: #f472b6; }
+
+        /* Status indicator */
+        .status {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: #10b981;
+        }
+
+        .status::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Card Icon */
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 24px;
+            display: block;
+            filter: grayscale(0%);
+        }
+
+        /* Card Title */
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        /* Card Description */
+        .card-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        /* Chat Button */
+        .chat-button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3);
+        }
+
+        .chat-button:active {
+            transform: scale(0.98);
+        }
+
+        .chat-button::before {
+            content: '💬';
+            font-size: 1.2rem;
+        }
+
+        /* Chat Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex !important;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: #16161d;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid rgba(168, 85, 247, 0.2);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-agent-icon {
+            font-size: 1.8rem;
+        }
+
+        .chat-agent-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chat-status {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .close-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Chat Body */
+        .chat-body {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: #0a0a0f;
+        }
+
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 300px;
+        }
+
+        /* Messages */
+        .message {
+            max-width: 80%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            animation: messageFadeIn 0.3s ease;
+        }
+
+        @keyframes messageFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .message.bot {
+            background: #1a1a2e;
+            align-self: flex-start;
+            color: #e2e8f0;
+            border: 1px solid rgba(168, 85, 247, 0.1);
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            align-self: flex-end;
+        }
+
+        /* Chat Input Container */
+        .chat-input-container {
+            padding: 20px;
+            background: #16161d;
+            border-top: 1px solid rgba(168, 85, 247, 0.1);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: #0a0a0f;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            font-size: 1rem;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+            background: #16161d;
+        }
+
+        .chat-input::placeholder {
+            color: #64748b;
+        }
+
+        .send-button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .send-button:active {
+            transform: scale(0.95);
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 14px 18px;
+            background: #1a1a2e;
+            border-radius: 18px;
+            align-self: flex-start;
+            border: 1px solid rgba(168, 85, 247, 0.1);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #7c3aed;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #7c3aed;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .agent-card {
+                padding: 24px;
+            }
+            
+            .chat-container {
+                width: 95%;
+                max-height: 90vh;
+                border-radius: 20px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #a855f7;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo -->
+        <div class="logo">AutoFlow</div>
+
+        <!-- Main Header -->
+        <div class="main-header">
+            <h1 class="main-title">Agentes IA Especializados</h1>
+            <p class="subtitle">6 agentes de inteligência artificial prontos para revolucionar seu negócio</p>
+            <p class="sub-subtitle">com automação inteligente</p>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+            <!-- Clínica Odontológica -->
+            <div class="agent-card" data-agent="odontologia" onclick="trackCardClick('odontologia'); openChat('odontologia')" style="cursor: pointer;">
+                <div class="status">Online</div>
+                <span class="card-icon">🦷</span>
+                <h2 class="card-title">Clínica Odontológica</h2>
+                <p class="card-description">
+                    Especialista em agendamento de consultas, tratamentos dentários e orientação sobre saúde bucal.
+                </p>
+                <button class="chat-button" onclick="event.stopPropagation(); trackButtonClick('odontologia'); openChat('odontologia')">
+                    Iniciar Conversa
+                </button>
+            </div>
+
+            <!-- Clínica de Estética -->
+            <div class="agent-card" data-agent="estetica" onclick="trackCardClick('estetica'); openChat('estetica')" style="cursor: pointer;">
+                <div class="status">Online</div>
+                <span class="card-icon">✨</span>
+                <h2 class="card-title">Clínica de Estética</h2>
+                <p class="card-description">
+                    Especialista em procedimentos estéticos, cuidados com a pele e orientação da beleza personalizada.
+                </p>
+                <button class="chat-button" onclick="event.stopPropagation(); trackButtonClick('estetica'); openChat('estetica')">
+                    Iniciar Conversa
+                </button>
+            </div>
+
+            <!-- Academia -->
+            <div class="agent-card" data-agent="academia" onclick="trackCardClick('academia'); openChat('academia')" style="cursor: pointer;">
+                <div class="status">Online</div>
+                <span class="card-icon">💪</span>
+                <h2 class="card-title">Academia</h2>
+                <p class="card-description">
+                    Personal trainer virtual para treinos personalizados, orientações nutricionais e motivação fitness.
+                </p>
+                <button class="chat-button" onclick="event.stopPropagation(); trackButtonClick('academia'); openChat('academia')">
+                    Iniciar Conversa
+                </button>
+            </div>
+
+            <!-- Imobiliária -->
+            <div class="agent-card" data-agent="imobiliaria" onclick="trackCardClick('imobiliaria'); openChat('imobiliaria')" style="cursor: pointer;">
+                <div class="status">Online</div>
+                <span class="card-icon">🏠</span>
+                <h2 class="card-title">Imobiliária</h2>
+                <p class="card-description">
+                    Corretor virtual para tours 360°, filtro inteligente de imóveis e agendamento de visitas presenciais.
+                </p>
+                <button class="chat-button" onclick="event.stopPropagation(); trackButtonClick('imobiliaria'); openChat('imobiliaria')">
+                    Iniciar Conversa
+                </button>
+            </div>
+
+            <!-- Terapeuta -->
+            <div class="agent-card" data-agent="terapeuta" onclick="trackCardClick('terapeuta'); openChat('terapeuta')" style="cursor: pointer;">
+                <div class="status">Online</div>
+                <span class="card-icon">🧠</span>
+                <h2 class="card-title">Terapeuta</h2>
+                <p class="card-description">
+                    Assistente terapêutico para suporte emocional inicial, agendamento de sessões e recursos de bem-estar.
+                </p>
+                <button class="chat-button" onclick="event.stopPropagation(); trackButtonClick('terapeuta'); openChat('terapeuta')">
+                    Iniciar Conversa
+                </button>
+            </div>
+
+            <!-- Advocacia -->
+            <div class="agent-card" data-agent="advocacia" onclick="trackCardClick('advocacia'); openChat('advocacia')" style="cursor: pointer;">
+                <div class="status">Online</div>
+                <span class="card-icon">⚖️</span>
+                <h2 class="card-title">Advocacia</h2>
+                <p class="card-description">
+                    Consultor jurídico para orientação legal inicial, agendamento de consultas e acompanhamento processual.
+                </p>
+                <button class="chat-button" onclick="event.stopPropagation(); trackButtonClick('advocacia'); openChat('advocacia')">
+                    Iniciar Conversa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal">
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-info">
+                    <span class="chat-agent-icon" id="chatAgentIcon">🤖</span>
+                    <div class="chat-agent-details">
+                        <span class="chat-title" id="chatTitle">Chat com Agente</span>
+                        <span class="chat-status">Online agora</span>
+                    </div>
+                </div>
+                <button class="close-button" onclick="closeChat()">×</button>
+            </div>
+            <div class="chat-body">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be added here -->
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Digite sua mensagem..."
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button class="send-button" onclick="sendMessage()">
+                        Enviar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================================
+        // CONFIGURAÇÃO DO WEBHOOK
+        // ================================================
+        // TODAS as interações são enviadas para: https://n8n-n8n.hhqray.easypanel.host/webhook/site
+        
+        // EVENTOS RASTREADOS E ENVIADOS AO WEBHOOK:
+        // - page_loaded: quando a página carrega
+        // - dom_ready: quando o DOM está pronto
+        // - card_hover: quando passa mouse sobre um card
+        // - card_clicked: quando clica em um card
+        // - button_clicked: quando clica no botão "Iniciar Conversa"
+        // - chat_started: quando abre o chat
+        // - message_added: quando qualquer mensagem é adicionada
+        // - message_sent: quando usuário envia mensagem
+        // - user_typing_started: quando começa a digitar
+        // - user_typing_stopped: quando para de digitar
+        // - bot_response_delivered: quando bot responde
+        // - close_button_clicked: quando clica para fechar
+        // - chat_ended: quando fecha o chat
+        // - page_scrolled: quando rola a página
+        // - visibility_changed: quando muda de aba
+        // - page_exit: quando sai da página
+        // - page_exit_with_open_chat: quando sai com chat aberto
+        // ================================================
+
+        // Configuration
+        const WEBHOOK_URL = 'https://n8n-n8n.hhqray.easypanel.host/webhook/site';
+        let currentAgent = null;
+        let conversationHistory = [];
+        let sessionId = Math.random().toString(36).substring(7); // ID único da sessão
+
+        // Track card clicks
+        function trackCardClick(agentType) {
+            sendToWebhook({
+                action: 'card_clicked',
+                clickType: 'card_body',
+                agent: agentType,
+                agentName: agentConfigs[agentType].name,
+                sessionId: sessionId,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        // Track button clicks
+        function trackButtonClick(agentType) {
+            sendToWebhook({
+                action: 'button_clicked',
+                clickType: 'chat_button',
+                agent: agentType,
+                agentName: agentConfigs[agentType].name,
+                sessionId: sessionId,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        // Agent configurations
+        const agentConfigs = {
+            odontologia: {
+                name: 'Clínica Odontológica',
+                icon: '🦷',
+                greeting: 'Olá! Bem-vindo à nossa clínica odontológica virtual. Como posso ajudar você hoje? Posso agendar consultas, esclarecer dúvidas sobre tratamentos ou fornecer orientações sobre saúde bucal.',
+                systemPrompt: 'Você é um assistente especializado em clínicas odontológicas, focado em agendamento e orientação.'
+            },
+            estetica: {
+                name: 'Clínica de Estética',
+                icon: '✨',
+                greeting: 'Seja bem-vindo(a)! Sou especialista em tratamentos estéticos e cuidados com a beleza. Em que posso ajudar você a realçar sua beleza natural?',
+                systemPrompt: 'Você é um consultor especializado em estética e procedimentos de beleza.'
+            },
+            academia: {
+                name: 'Academia Fitness',
+                icon: '💪',
+                greeting: 'E aí, bora treinar? Sou seu personal trainer virtual! Vamos criar juntos um plano perfeito para alcançar seus objetivos fitness.',
+                systemPrompt: 'Você é um personal trainer especializado em fitness e nutrição esportiva.'
+            },
+            imobiliaria: {
+                name: 'Imobiliária Digital',
+                icon: '🏠',
+                greeting: 'Olá! Sou seu corretor virtual. Estou aqui para ajudar você a encontrar o imóvel dos seus sonhos. Vamos começar?',
+                systemPrompt: 'Você é um corretor de imóveis especializado em vendas e locações.'
+            },
+            terapeuta: {
+                name: 'Espaço Terapêutico',
+                icon: '🧠',
+                greeting: 'Olá, seja muito bem-vindo(a) ao nosso espaço de acolhimento. Como posso ajudar você hoje?',
+                systemPrompt: 'Você é um assistente terapêutico empático e acolhedor.'
+            },
+            advocacia: {
+                name: 'Escritório Jurídico',
+                icon: '⚖️',
+                greeting: 'Boa tarde! Sou seu consultor jurídico virtual. Como posso orientar você em suas questões legais hoje?',
+                systemPrompt: 'Você é um consultor jurídico especializado em diversas áreas do direito.'
+            }
+        };
+
+        // Open chat modal
+        function openChat(agentType) {
+            console.log('Abrindo chat para:', agentType);
+            
+            // Verificação básica
+            if (!agentType) {
+                console.error('Tipo de agente não especificado');
+                return;
+            }
+            
+            currentAgent = agentType;
+            conversationHistory = [];
+            
+            const modal = document.getElementById('chatModal');
+            const chatTitle = document.getElementById('chatTitle');
+            const chatAgentIcon = document.getElementById('chatAgentIcon');
+            const chatMessages = document.getElementById('chatMessages');
+            const config = agentConfigs[agentType];
+            
+            if (!modal) {
+                alert('Erro: Modal não encontrado. Recarregue a página.');
+                return;
+            }
+            
+            if (!config) {
+                alert('Erro: Configuração do agente não encontrada.');
+                return;
+            }
+            
+            // Update chat header
+            chatTitle.textContent = config.name;
+            chatAgentIcon.textContent = config.icon;
+            
+            // Clear previous messages
+            chatMessages.innerHTML = '';
+            
+            // Add greeting message
+            addMessage(config.greeting, 'bot');
+            
+            // Show modal - forçando visibilidade
+            modal.style.display = 'flex';
+            modal.classList.add('active');
+            
+            // Focus input
+            setTimeout(() => {
+                const input = document.getElementById('chatInput');
+                if (input) {
+                    input.focus();
+                }
+            }, 300);
+            
+            // SEMPRE enviar para webhook - abertura de chat
+            sendToWebhook({
+                action: 'chat_started',
+                agent: agentType,
+                agentName: config.name,
+                greeting: config.greeting,
+                systemPrompt: config.systemPrompt,
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent,
+                screenResolution: `${window.screen.width}x${window.screen.height}`,
+                language: navigator.language
+            });
+        }
+
+        // Close chat modal
+        function closeChat() {
+            console.log('Fechando chat');
+            const modal = document.getElementById('chatModal');
+            
+            if (modal) {
+                modal.classList.remove('active');
+                modal.style.display = 'none';
+                
+                // SEMPRE enviar evento de fechamento para webhook
+                if (currentAgent) {
+                    const sessionDuration = conversationHistory.length > 0 
+                        ? new Date() - new Date(conversationHistory[0].timestamp)
+                        : 0;
+                    
+                    sendToWebhook({
+                        action: 'chat_ended',
+                        agent: currentAgent,
+                        agentName: agentConfigs[currentAgent].name,
+                        conversationHistory: conversationHistory,
+                        totalMessages: conversationHistory.length,
+                        sessionDurationMs: sessionDuration,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                
+                currentAgent = null;
+            }
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom with smooth animation
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+            
+            // Add to conversation history
+            const messageData = {
+                sender: sender,
+                message: text,
+                timestamp: new Date().toISOString()
+            };
+            conversationHistory.push(messageData);
+            
+            // SEMPRE enviar cada mensagem individual para o webhook
+            sendToWebhook({
+                action: 'message_added',
+                agent: currentAgent,
+                agentName: currentAgent ? agentConfigs[currentAgent].name : null,
+                messageData: messageData,
+                conversationLength: conversationHistory.length,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                typingDiv.appendChild(dot);
+            }
+            
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            
+            // Clear input
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // SEMPRE enviar TODAS as informações para webhook
+            const webhookData = {
+                action: 'message_sent',
+                agent: currentAgent,
+                agentName: agentConfigs[currentAgent].name,
+                systemPrompt: agentConfigs[currentAgent].systemPrompt,
+                userMessage: message,
+                conversationHistory: conversationHistory,
+                messageNumber: conversationHistory.filter(m => m.sender === 'user').length,
+                timestamp: new Date().toISOString(),
+                sessionInfo: {
+                    url: window.location.href,
+                    referrer: document.referrer,
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    platform: navigator.platform
+                }
+            };
+            
+            // Log para debug
+            console.log('Enviando para webhook:', webhookData);
+            
+            try {
+                // SEMPRE tentar enviar para o webhook
+                const response = await sendToWebhook(webhookData);
+                
+                // Simulate response delay for better UX
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    
+                    if (response && response.reply) {
+                        // Se o webhook retornar uma resposta, usar ela
+                        addMessage(response.reply, 'bot');
+                        
+                        // Enviar confirmação de resposta recebida
+                        sendToWebhook({
+                            action: 'bot_response_delivered',
+                            agent: currentAgent,
+                            agentName: agentConfigs[currentAgent].name,
+                            botReply: response.reply,
+                            timestamp: new Date().toISOString()
+                        });
+                    } else {
+                        // Respostas padrão se webhook não retornar reply
+                        const agentResponses = {
+                            odontologia: [
+                                'Vou verificar nossa agenda para encontrar o melhor horário para você!',
+                                'Certo! Vou anotar suas informações e nossa equipe entrará em contato.',
+                                'Entendi sua necessidade. Temos especialistas prontos para ajudar.'
+                            ],
+                            estetica: [
+                                'Ótimo! Vamos agendar uma avaliação personalizada para você.',
+                                'Temos diversos tratamentos que podem ser perfeitos para seu objetivo!',
+                                'Vou preparar uma consulta de avaliação gratuita.'
+                            ],
+                            academia: [
+                                'Show! Vamos montar um treino personalizado para você!',
+                                'Perfeito! Primeiro precisamos avaliar seu condicionamento atual.',
+                                'Excelente objetivo! Vou criar um plano específico para você.'
+                            ],
+                            imobiliaria: [
+                                'Ótimo! Tenho várias opções que podem interessar você.',
+                                'Vou filtrar os melhores imóveis de acordo com seu perfil!',
+                                'Perfeito! Vamos agendar visitas aos imóveis selecionados.'
+                            ],
+                            terapeuta: [
+                                'Obrigado por compartilhar. Vamos agendar uma sessão inicial.',
+                                'Compreendo. É importante buscar ajuda. Vamos marcar um horário.',
+                                'Fico feliz que tenha nos procurado. Vamos cuidar disso juntos.'
+                            ],
+                            advocacia: [
+                                'Entendo sua situação. Vamos agendar uma consulta para análise detalhada.',
+                                'Vou encaminhar seu caso para o especialista adequado.',
+                                'Certo. Precisamos analisar a documentação. Vamos marcar uma reunião.'
+                            ]
+                        };
+                        
+                        const responses = agentResponses[currentAgent] || [
+                            'Entendi sua mensagem! Nossa equipe entrará em contato em breve.',
+                            'Obrigado pela mensagem! Vou processar sua solicitação.',
+                            'Recebi sua mensagem! Em breve retornaremos com mais informações.'
+                        ];
+                        
+                        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                        addMessage(randomResponse, 'bot');
+                        
+                        // Enviar resposta padrão usada para o webhook
+                        sendToWebhook({
+                            action: 'default_response_used',
+                            agent: currentAgent,
+                            agentName: agentConfigs[currentAgent].name,
+                            defaultReply: randomResponse,
+                            reason: 'no_webhook_reply',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }, 1500);
+            } catch (error) {
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const errorMessage = 'Ops! Houve um problema na conexão. Por favor, tente novamente em instantes.';
+                    addMessage(errorMessage, 'bot');
+                    
+                    // Enviar erro para webhook (tentar novamente)
+                    sendToWebhook({
+                        action: 'error_occurred',
+                        agent: currentAgent,
+                        agentName: agentConfigs[currentAgent].name,
+                        error: error.toString(),
+                        userMessage: message,
+                        timestamp: new Date().toISOString()
+                    });
+                }, 1000);
+            }
+        }
+
+        // Send data to webhook - SEMPRE tentar enviar
+        async function sendToWebhook(data) {
+            // Adicionar informações padrão a TODOS os envios
+            data.requestId = Math.random().toString(36).substring(7);
+            data.sessionId = sessionId;
+            data.webhookUrl = WEBHOOK_URL;
+            data.domain = window.location.hostname;
+            
+            console.log(`[Webhook] Enviando ${data.action}:`, data);
+            
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors',
+                    body: JSON.stringify(data)
+                });
+                
+                console.log(`[Webhook] Status da resposta: ${response.status}`);
+                
+                if (response.ok) {
+                    try {
+                        const responseData = await response.json();
+                        console.log('[Webhook] Resposta recebida:', responseData);
+                        return responseData;
+                    } catch (jsonError) {
+                        console.log('[Webhook] Resposta não é JSON válido');
+                        return null;
+                    }
+                } else {
+                    console.error(`[Webhook] Erro HTTP: ${response.status}`);
+                    return null;
+                }
+            } catch (error) {
+                console.log(`[Webhook] Erro de rede (webhook pode estar offline): ${error.message}`);
+                // Não lançar erro - continuar funcionando offline
+                return null;
+            }
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Close modal on ESC key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && document.getElementById('chatModal').classList.contains('active')) {
+                closeChat();
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('chatModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeChat();
+            }
+        });
+
+        // Add hover sound effect (optional - remove if not needed)
+        document.querySelectorAll('.agent-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                // Add any hover effects here if needed
+            });
+        });
+
+        // Initialize animations on load
+        window.addEventListener('load', function() {
+            console.log('AutoFlow - Agentes IA Especializados carregado com sucesso!');
+            console.log('===================================================');
+            console.log('WEBHOOK ATIVO:', WEBHOOK_URL);
+            console.log('SESSION ID:', sessionId);
+            console.log('Todos os eventos estão sendo enviados para o webhook');
+            console.log('Abra o Network tab (F12) para ver as requisições');
+            console.log('===================================================');
+            
+            // Verificar se elementos essenciais existem
+            const modal = document.getElementById('chatModal');
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            
+            if (!modal || !chatMessages || !chatInput) {
+                console.error('Elementos do chat não encontrados!');
+            } else {
+                console.log('Sistema de chat pronto para uso!');
+            }
+            
+            // Enviar evento de página carregada para webhook
+            sendToWebhook({
+                action: 'page_loaded',
+                timestamp: new Date().toISOString(),
+                url: window.location.href,
+                referrer: document.referrer,
+                userAgent: navigator.userAgent,
+                screenResolution: `${window.screen.width}x${window.screen.height}`,
+                language: navigator.language,
+                platform: navigator.platform
+            });
+            
+            // Rastrear quando usuário passar mouse sobre os cards
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    const agent = this.getAttribute('data-agent');
+                    sendToWebhook({
+                        action: 'card_hover',
+                        agent: agent,
+                        agentName: agentConfigs[agent].name,
+                        timestamp: new Date().toISOString()
+                    });
+                });
+            });
+            
+            // Rastrear quando usuário começar a digitar
+            const inputField = document.getElementById('chatInput');
+            let typingTimer;
+            let isTyping = false;
+            
+            inputField.addEventListener('input', function() {
+                if (!isTyping && this.value.length > 0) {
+                    isTyping = true;
+                    sendToWebhook({
+                        action: 'user_typing_started',
+                        agent: currentAgent,
+                        agentName: currentAgent ? agentConfigs[currentAgent].name : null,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    if (isTyping) {
+                        isTyping = false;
+                        sendToWebhook({
+                            action: 'user_typing_stopped',
+                            agent: currentAgent,
+                            agentName: currentAgent ? agentConfigs[currentAgent].name : null,
+                            textLength: inputField.value.length,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }, 2000);
+            });
+        });
+
+        // Adicionar evento de teste
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM carregado - AutoFlow pronto!');
+            
+            // Enviar evento de DOM carregado
+            sendToWebhook({
+                action: 'dom_ready',
+                timestamp: new Date().toISOString(),
+                loadTime: performance.now()
+            });
+        });
+
+        // Rastrear quando usuário sair da página
+        window.addEventListener('beforeunload', function() {
+            if (currentAgent) {
+                // Enviar evento de saída com chat ainda aberto
+                navigator.sendBeacon(WEBHOOK_URL, JSON.stringify({
+                    action: 'page_exit_with_open_chat',
+                    agent: currentAgent,
+                    agentName: agentConfigs[currentAgent].name,
+                    conversationHistory: conversationHistory,
+                    timestamp: new Date().toISOString()
+                }));
+            } else {
+                // Enviar evento de saída normal
+                navigator.sendBeacon(WEBHOOK_URL, JSON.stringify({
+                    action: 'page_exit',
+                    timestamp: new Date().toISOString(),
+                    timeOnPage: performance.now()
+                }));
+            }
+        });
+
+        // Função de teste manual (pode ser chamada no console)
+        window.testarChat = function() {
+            console.log('Testando abertura do chat...');
+            openChat('odontologia');
+        };
+
+        // Função para visualizar todos os eventos (debug)
+        window.verEventos = function() {
+            console.log('===== EVENTOS RASTREADOS =====');
+            console.log('Session ID:', sessionId);
+            console.log('Conversa atual:', currentAgent);
+            console.log('Histórico:', conversationHistory);
+            console.log('Total de mensagens:', conversationHistory.length);
+            console.log('==============================');
+        };
+
+        // Função para testar webhook manualmente
+        window.testarWebhook = function() {
+            console.log('Testando conexão com webhook...');
+            sendToWebhook({
+                action: 'test_connection',
+                timestamp: new Date().toISOString(),
+                message: 'Teste manual do webhook'
+            }).then(response => {
+                if (response) {
+                    console.log('✅ Webhook funcionando!', response);
+                } else {
+                    console.log('⚠️ Webhook não retornou resposta (mas a requisição foi enviada)');
+                }
+            });
+        };
+
+        // Rastrear scroll da página
+        let scrollTimer;
+        window.addEventListener('scroll', function() {
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(() => {
+                const scrollPercentage = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100);
+                sendToWebhook({
+                    action: 'page_scrolled',
+                    scrollPercentage: scrollPercentage,
+                    scrollY: window.scrollY,
+                    timestamp: new Date().toISOString()
+                });
+            }, 1000); // Enviar após 1 segundo sem scroll
+        });
+
+        // Rastrear mudanças de visibilidade da página
+        document.addEventListener('visibilitychange', function() {
+            sendToWebhook({
+                action: 'visibility_changed',
+                isVisible: !document.hidden,
+                visibilityState: document.visibilityState,
+                timestamp: new Date().toISOString()
+            });
+        });
+
+        // Rastrear cliques no botão fechar do modal
+        document.querySelector('.close-button').addEventListener('click', function() {
+            sendToWebhook({
+                action: 'close_button_clicked',
+                agent: currentAgent,
+                agentName: currentAgent ? agentConfigs[currentAgent].name : null,
+                conversationLength: conversationHistory.length,
+                timestamp: new Date().toISOString()
+            });
+        });
+    </script>
+</body>
+</html>
